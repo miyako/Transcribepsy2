@@ -1116,11 +1116,6 @@ reflected in tests/documentation.
 
 ## 14. Source material used
 
-This document consolidates: - `gpt.md` - `mistral.md` - `gemini.md` -
-`grok.md` - `meta.md` - the nested `transcribepsy2.zip` prototype,
-including its README, C++ CLI/audio/protocol/segmenter sources, 4D
-class/worker sources and CLI contract tests.
-
 Reference repositories and technical sources named in the supplied
 proposals: - QVAC Fabric Speech:
 https://github.com/tetherto/qvac-fabric-speech.cpp - TranscribePsy2
