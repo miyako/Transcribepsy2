@@ -368,7 +368,10 @@ def validate(root=ROOT):
             and verify_steps[3].get("uses") == "actions/download-artifact@v4"
             and verify_steps[3].get("with") == {
                 "artifact-ids": "${{ needs.windows_sign.outputs.signed-artifact-id }}",
-                "path": "build/central-signed"}
+                "path": "build/central-signed",
+                # Without it, download-by-ID nests the files under the
+                # artifact name and the exact-layout verifier fails.
+                "merge-multiple": True}
             and verify_steps[4].get("if") == "needs.preflight.outputs.windows_signing == 'false'"
             and verify_steps[4].get("run") == "python scripts/windows_signing.py finalize"
             and verify_steps[5].get("if") == "needs.preflight.outputs.windows_signing == 'true'"
