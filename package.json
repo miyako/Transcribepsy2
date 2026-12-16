@@ -1,6 +1,6 @@
 {
   "name": "Transcribepsy2",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Continuous real-time speech transcription sessions with QVAC TranscribePsy2 (Parakeet GGUF) through a long-lived NDJSON CLI",
   "license": "MIT",

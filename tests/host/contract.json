@@ -1,645 +1,645 @@
 {
- "schema": 1,
- "feature": {
-  "casesPath": "/cases",
-  "caseCount": 2,
-  "caseAssertions": [
-   {
-    "path": "/ok",
-    "equals": true
-   },
-   {
-    "path": "/exitCode",
-    "equals": 0
-   },
-   {
-    "path": "/stderr",
-    "equals": ""
-   },
-   {
-    "path": "/value/protocol",
-    "equals": 1
-   },
-   {
-    "path": "/stdout",
-    "matches": "\\{\"protocol\":1,(\"version\":\"[^\"]+\"|\"kind\":\"permission\",\"seq\":1,.*)\\}\n"
-   }
-  ],
-  "assertions": [
-   {
-    "path": "/version/ok",
-    "equals": true
-   },
-   {
-    "path": "/version/stdout",
-    "equals": "{\"protocol\":1,\"version\":\"0.1.0\"}\n"
-   },
-   {
-    "path": "/version/stderr",
-    "equals": ""
-   },
-   {
-    "path": "/version/exitCode",
-    "equals": 0
-   },
-   {
-    "path": "/version/value",
-    "equals": {
-     "protocol": 1,
-     "version": "0.1.0"
-    }
-   },
-   {
-    "path": "/cases/1/value/microphone",
-    "matches": "authorized|denied|restricted|notDetermined|unknown"
-   },
-   {
-    "path": "/cases/1/value/kind",
-    "equals": "permission"
-   },
-   {
-    "path": "/cases/1/value/requested",
-    "equals": false
-   },
-   {
-    "path": "/invalid/ok",
-    "equals": false
-   },
-   {
-    "path": "/invalid/exitCode",
-    "equals": 2
-   },
-   {
-    "path": "/invalid/stdout",
-    "equals": "{\"protocol\":1,\"kind\":\"error\",\"seq\":1,\"code\":\"invalid_arguments\",\"message\":\"--threads must be an integer from 0 to 256, got \\\"four\\\"\",\"fatal\":true}\n"
-   },
-   {
-    "path": "/invalid/stderr",
-    "equals": "transcribepsy2-cli: error: invalid_arguments: --threads must be an integer from 0 to 256, got \"four\"\n"
-   },
-   {
-    "path": "/invalid/error/code",
-    "equals": "invalid_arguments"
-   },
-   {
-    "path": "/invalid/error/message",
-    "equals": "--threads must be an integer from 0 to 256, got \"four\""
-   },
-   {
-    "path": "/invalid/error/process/code",
-    "equals": "cli_error"
-   },
-   {
-    "path": "/notGguf/ok",
-    "equals": false
-   },
-   {
-    "path": "/notGguf/exitCode",
-    "equals": 3
-   },
-   {
-    "path": "/notGguf/error/code",
-    "equals": "unsupported_model"
-   },
-   {
-    "path": "/notGguf/error/message",
-    "matches": "--model \".*\" is not a GGUF file"
-   },
-   {
-    "path": "/missingModel/ok",
-    "equals": false
-   },
-   {
-    "path": "/missingModel/error/code",
-    "equals": "model_not_found"
-   },
-   {
-    "path": "/missingModel/exitCode",
-    "absent": true
-   },
-   {
-    "path": "/optionErrors",
-    "length": 6,
-    "each": [
-     {
-      "path": "/ok",
-      "equals": false
-     },
-     {
-      "path": "/exitCode",
-      "absent": true
-     },
-     {
-      "path": "/stdout",
-      "absent": true
-     }
-    ]
-   },
-   {
-    "path": "/optionErrors/0/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.model is required"
-    }
-   },
-   {
-    "path": "/optionErrors/1/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.threads must be an integer, got 1.5"
-    }
-   },
-   {
-    "path": "/optionErrors/2/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.bogus is not a supported option for check"
-    }
-   },
-   {
-    "path": "/optionErrors/3/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.backend must be Text"
-    }
-   },
-   {
-    "path": "/optionErrors/4/error/code",
-    "equals": "file_open_failed"
-   },
-   {
-    "path": "/optionErrors/5/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.audio must be Text or 4D.File"
-    }
-   },
-   {
-    "path": "/startRejected",
-    "length": 9,
-    "each": [
-     {
-      "path": "/status",
-      "equals": "failed"
-     },
-     {
-      "path": "/finished",
-      "equals": true
-     },
-     {
-      "path": "/epoch",
-      "equals": ""
-     },
-     {
-      "path": "/session",
-      "equals": ""
-     }
-    ]
-   },
-   {
-    "path": "/startRejected/0/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.model is required"
-    }
-   },
-   {
-    "path": "/startRejected/1/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.model must be Text or 4D.File"
-    }
-   },
-   {
-    "path": "/startRejected/2/error/code",
-    "equals": "model_not_found"
-   },
-   {
-    "path": "/startRejected/3/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.threads must be an integer"
-    }
-   },
-   {
-    "path": "/startRejected/4/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.unknown is not a supported option"
-    }
-   },
-   {
-    "path": "/startRejected/5/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.stopTimeout must be from 1 to 3600 seconds, got 0"
-    }
-   },
-   {
-    "path": "/startRejected/6/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "options.prewarm must be a Boolean"
-    }
-   },
-   {
-    "path": "/startRejected/7/error",
-    "equals": {
-     "code": "invalid_option",
-     "message": "events.onFinal must be a Formula"
-    }
-   },
-   {
-    "path": "/startRejected/8/error/code",
-    "equals": "invalid_option"
-   },
-   {
-    "path": "/idle",
-    "equals": {
-     "status": "idle",
-     "finished": true,
-     "error": null
-    }
-   },
-   {
-    "path": "/failureInitial",
-    "equals": "starting"
-   },
-   {
-    "path": "/startedRunning",
-    "equals": true
-   },
-   {
-    "path": "/duplicate/status",
-    "equals": "failed"
-   },
-   {
-    "path": "/duplicate/error/code",
-    "equals": "already_running"
-   },
-   {
-    "path": "/failureFinished",
-    "equals": true
-   },
-   {
-    "path": "/failureDrained",
-    "equals": true
-   },
-   {
-    "path": "/failureRunning",
-    "equals": false
-   },
-   {
-    "path": "/failure/status",
-    "equals": "failed"
-   },
-   {
-    "path": "/failure/finished",
-    "equals": true
-   },
-   {
-    "path": "/failure/exitCode",
-    "equals": 3
-   },
-   {
-    "path": "/failure/error/code",
-    "equals": "unsupported_model"
-   },
-   {
-    "path": "/failure/ready",
-    "equals": null
-   },
-   {
-    "path": "/failure/utteranceCount",
-    "equals": 0
-   },
-   {
-    "path": "/failure/pendingCallbacks",
-    "equals": 0
-   },
-   {
-    "path": "/failure/callbackErrors",
-    "equals": 0
-   },
-   {
-    "path": "/failure/source",
-    "equals": "mic"
-   },
-   {
-    "path": "/failure/session",
-    "matches": "[0-9a-f]{32}"
-   },
-   {
-    "path": "/failure/stderr",
-    "matches": "transcribepsy2-cli: error: unsupported_model: --model \".*\" is not a GGUF file\n"
-   },
-   {
-    "path": "/failureEvents",
-    "length": 3,
-    "each": [
-     {
-      "path": "/process",
-      "matches": "TranscribePsy2\\.callbacks\\.[0-9a-f]{32}"
-     }
-    ]
-   },
-   {
-    "path": "/failureEvents/0/name",
-    "equals": "onStatus"
-   },
-   {
-    "path": "/failureEvents/0/frame/kind",
-    "equals": "status"
-   },
-   {
-    "path": "/failureEvents/0/frame/state",
-    "equals": "starting"
-   },
-   {
-    "path": "/failureEvents/0/frame/seq",
-    "equals": 1
-   },
-   {
-    "path": "/failureEvents/0/frame/session",
-    "matches": "[0-9a-f]{32}"
-   },
-   {
-    "path": "/failureEvents/1/name",
-    "equals": "onError"
-   },
-   {
-    "path": "/failureEvents/1/frame/code",
-    "equals": "unsupported_model"
-   },
-   {
-    "path": "/failureEvents/1/frame/fatal",
-    "equals": true
-   },
-   {
-    "path": "/failureEvents/1/frame/seq",
-    "equals": 2
-   },
-   {
-    "path": "/failureEvents/2/name",
-    "equals": "onStatus"
-   },
-   {
-    "path": "/failureEvents/2/frame/state",
-    "equals": "finished"
-   },
-   {
-    "path": "/failureEvents/2/frame/status",
-    "equals": "failed"
-   },
-   {
-    "path": "/failureEvents/2/frame/exitCode",
-    "equals": 3
-   },
-   {
-    "path": "/failureEvents/2/frame/error/code",
-    "equals": "unsupported_model"
-   },
-   {
-    "path": "/staleStop/status",
-    "equals": "failed"
-   },
-   {
-    "path": "/staleStop/finished",
-    "equals": true
-   },
-   {
-    "path": "/terminateFresh",
-    "equals": {
-     "ok": true,
-     "requested": 0,
-     "remaining": 0
-    }
-   },
-   {
-    "path": "/protocol/ok",
-    "equals": false
-   },
-   {
-    "path": "/protocol/stdout",
-    "equals": "not json"
-   },
-   {
-    "path": "/protocol/error/code",
-    "equals": "invalid_protocol"
-   },
-   {
-    "path": "/protocolTypes",
-    "length": 2,
-    "each": [
-     {
-      "path": "/ok",
-      "equals": false
-     },
-     {
-      "path": "/error/code",
-      "equals": "invalid_protocol"
-     },
-     {
-      "path": "/error/message",
-      "equals": "Unsupported CLI protocol version"
-     },
-     {
-      "path": "/value",
-      "absent": true
-     }
-    ]
-   },
-   {
-    "path": "/protocolNull/error",
-    "equals": {
-     "code": "invalid_protocol",
-     "message": "Unsupported CLI protocol version"
-    }
-   },
-   {
-    "path": "/protocolNull/value",
-    "absent": true
-   },
-   {
-    "path": "/protocolScalars",
-    "length": 5,
-    "each": [
-     {
-      "path": "/ok",
-      "equals": false
-     },
-     {
-      "path": "/error/code",
-      "equals": "invalid_protocol"
-     },
-     {
-      "path": "/error/message",
-      "equals": "CLI response must be a JSON object"
-     },
-     {
-      "path": "/value",
-      "absent": true
-     }
-    ]
-   },
-   {
-    "path": "/protocolKind/error",
-    "equals": {
-     "code": "invalid_protocol",
-     "message": "Expected a check frame, got status"
-    }
-   },
-   {
-    "path": "/protocolLines/error",
-    "equals": {
-     "code": "invalid_protocol",
-     "message": "CLI response lines before the result must be warning frames"
-    }
-   },
-   {
-    "path": "/protocolWarning/ok",
-    "equals": true
-   },
-   {
-    "path": "/protocolWarning/value",
-    "equals": {
-     "protocol": 1,
-     "kind": "check",
-     "seq": 2
-    }
-   },
-   {
-    "path": "/protocolWarning/warnings",
-    "equals": [
-     {
-      "protocol": 1,
-      "kind": "warning",
-      "seq": 1,
-      "code": "backend_fallback",
-      "message": "m"
-     }
-    ]
-   }
-  ]
- },
- "execution": {
-  "successPaths": [
-   "/renamedExecutable"
-  ],
-  "assertions": [
-   {
-    "path": "/renamedExecutable",
-    "equals": {
-     "ok": true,
-     "stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n",
-     "stderr": "",
-     "exitCode": 0
-    }
-   },
-   {
-    "path": "/fileArgument",
-    "equals": {
-     "exitCode": 3,
-     "code": "unsupported_model",
-     "roundTrip": true
-    }
-   },
-   {
-    "path": "/folderArgument",
-    "equals": {
-     "exitCode": 3,
-     "code": "model_not_found",
-     "roundTrip": true
-    }
-   },
-   {
-    "path": "/missing/ok",
-    "equals": false
-   },
-   {
-    "path": "/missing/error/code",
-    "equals": "missing_executable"
-   },
-   {
-    "path": "/missing/exitCode",
-    "absent": true
-   },
-   {
-    "path": "/unsupported/ok",
-    "equals": false
-   },
-   {
-    "path": "/unsupported/error/code",
-    "equals": "unsupported_architecture"
-   },
-   {
-    "path": "/unsupported/exitCode",
-    "absent": true
-   },
-   {
-    "path": "/launch/ok",
-    "equals": false
-   },
-   {
-    "path": "/launch/error/code",
-    "equals": "launch_failed"
-   },
-   {
-    "path": "/launch/exitCode",
-    "absent": true
-   },
-   {
-    "path": "/rejectedArguments",
-    "length": 9,
-    "each": [
-     {
-      "path": "/result",
-      "equals": {
-       "ok": false,
-       "error": {
-        "code": "invalid_argument",
-        "message": "Arguments must be Text, File or Folder"
-       }
+  "schema": 1,
+  "feature": {
+    "casesPath": "/cases",
+    "caseCount": 2,
+    "caseAssertions": [
+      {
+        "path": "/ok",
+        "equals": true
+      },
+      {
+        "path": "/exitCode",
+        "equals": 0
+      },
+      {
+        "path": "/stderr",
+        "equals": ""
+      },
+      {
+        "path": "/value/protocol",
+        "equals": 1
+      },
+      {
+        "path": "/stdout",
+        "matches": "\\{\"protocol\":1,(\"version\":\"[^\"]+\"|\"kind\":\"permission\",\"seq\":1,.*)\\}\n"
       }
-     }
-    ]
-   },
-   {
-    "path": "/rejectedNul",
-    "length": 3,
-    "each": [
-     {
-      "path": "",
-      "equals": {
-       "ok": false,
-       "error": {
-        "code": "invalid_argument",
-        "message": "NUL is not permitted in process arguments"
-       }
+    ],
+    "assertions": [
+      {
+        "path": "/version/ok",
+        "equals": true
+      },
+      {
+        "path": "/version/stdout",
+        "equals": "{\"protocol\":1,\"version\":\"0.1.1\"}\n"
+      },
+      {
+        "path": "/version/stderr",
+        "equals": ""
+      },
+      {
+        "path": "/version/exitCode",
+        "equals": 0
+      },
+      {
+        "path": "/version/value",
+        "equals": {
+          "protocol": 1,
+          "version": "0.1.1"
+        }
+      },
+      {
+        "path": "/cases/1/value/microphone",
+        "matches": "authorized|denied|restricted|notDetermined|unknown"
+      },
+      {
+        "path": "/cases/1/value/kind",
+        "equals": "permission"
+      },
+      {
+        "path": "/cases/1/value/requested",
+        "equals": false
+      },
+      {
+        "path": "/invalid/ok",
+        "equals": false
+      },
+      {
+        "path": "/invalid/exitCode",
+        "equals": 2
+      },
+      {
+        "path": "/invalid/stdout",
+        "equals": "{\"protocol\":1,\"kind\":\"error\",\"seq\":1,\"code\":\"invalid_arguments\",\"message\":\"--threads must be an integer from 0 to 256, got \\\"four\\\"\",\"fatal\":true}\n"
+      },
+      {
+        "path": "/invalid/stderr",
+        "equals": "transcribepsy2-cli: error: invalid_arguments: --threads must be an integer from 0 to 256, got \"four\"\n"
+      },
+      {
+        "path": "/invalid/error/code",
+        "equals": "invalid_arguments"
+      },
+      {
+        "path": "/invalid/error/message",
+        "equals": "--threads must be an integer from 0 to 256, got \"four\""
+      },
+      {
+        "path": "/invalid/error/process/code",
+        "equals": "cli_error"
+      },
+      {
+        "path": "/notGguf/ok",
+        "equals": false
+      },
+      {
+        "path": "/notGguf/exitCode",
+        "equals": 3
+      },
+      {
+        "path": "/notGguf/error/code",
+        "equals": "unsupported_model"
+      },
+      {
+        "path": "/notGguf/error/message",
+        "matches": "--model \".*\" is not a GGUF file"
+      },
+      {
+        "path": "/missingModel/ok",
+        "equals": false
+      },
+      {
+        "path": "/missingModel/error/code",
+        "equals": "model_not_found"
+      },
+      {
+        "path": "/missingModel/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/optionErrors",
+        "length": 6,
+        "each": [
+          {
+            "path": "/ok",
+            "equals": false
+          },
+          {
+            "path": "/exitCode",
+            "absent": true
+          },
+          {
+            "path": "/stdout",
+            "absent": true
+          }
+        ]
+      },
+      {
+        "path": "/optionErrors/0/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.model is required"
+        }
+      },
+      {
+        "path": "/optionErrors/1/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.threads must be an integer, got 1.5"
+        }
+      },
+      {
+        "path": "/optionErrors/2/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.bogus is not a supported option for check"
+        }
+      },
+      {
+        "path": "/optionErrors/3/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.backend must be Text"
+        }
+      },
+      {
+        "path": "/optionErrors/4/error/code",
+        "equals": "file_open_failed"
+      },
+      {
+        "path": "/optionErrors/5/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.audio must be Text or 4D.File"
+        }
+      },
+      {
+        "path": "/startRejected",
+        "length": 9,
+        "each": [
+          {
+            "path": "/status",
+            "equals": "failed"
+          },
+          {
+            "path": "/finished",
+            "equals": true
+          },
+          {
+            "path": "/epoch",
+            "equals": ""
+          },
+          {
+            "path": "/session",
+            "equals": ""
+          }
+        ]
+      },
+      {
+        "path": "/startRejected/0/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.model is required"
+        }
+      },
+      {
+        "path": "/startRejected/1/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.model must be Text or 4D.File"
+        }
+      },
+      {
+        "path": "/startRejected/2/error/code",
+        "equals": "model_not_found"
+      },
+      {
+        "path": "/startRejected/3/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.threads must be an integer"
+        }
+      },
+      {
+        "path": "/startRejected/4/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.unknown is not a supported option"
+        }
+      },
+      {
+        "path": "/startRejected/5/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.stopTimeout must be from 1 to 3600 seconds, got 0"
+        }
+      },
+      {
+        "path": "/startRejected/6/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "options.prewarm must be a Boolean"
+        }
+      },
+      {
+        "path": "/startRejected/7/error",
+        "equals": {
+          "code": "invalid_option",
+          "message": "events.onFinal must be a Formula"
+        }
+      },
+      {
+        "path": "/startRejected/8/error/code",
+        "equals": "invalid_option"
+      },
+      {
+        "path": "/idle",
+        "equals": {
+          "status": "idle",
+          "finished": true,
+          "error": null
+        }
+      },
+      {
+        "path": "/failureInitial",
+        "equals": "starting"
+      },
+      {
+        "path": "/startedRunning",
+        "equals": true
+      },
+      {
+        "path": "/duplicate/status",
+        "equals": "failed"
+      },
+      {
+        "path": "/duplicate/error/code",
+        "equals": "already_running"
+      },
+      {
+        "path": "/failureFinished",
+        "equals": true
+      },
+      {
+        "path": "/failureDrained",
+        "equals": true
+      },
+      {
+        "path": "/failureRunning",
+        "equals": false
+      },
+      {
+        "path": "/failure/status",
+        "equals": "failed"
+      },
+      {
+        "path": "/failure/finished",
+        "equals": true
+      },
+      {
+        "path": "/failure/exitCode",
+        "equals": 3
+      },
+      {
+        "path": "/failure/error/code",
+        "equals": "unsupported_model"
+      },
+      {
+        "path": "/failure/ready",
+        "equals": null
+      },
+      {
+        "path": "/failure/utteranceCount",
+        "equals": 0
+      },
+      {
+        "path": "/failure/pendingCallbacks",
+        "equals": 0
+      },
+      {
+        "path": "/failure/callbackErrors",
+        "equals": 0
+      },
+      {
+        "path": "/failure/source",
+        "equals": "mic"
+      },
+      {
+        "path": "/failure/session",
+        "matches": "[0-9a-f]{32}"
+      },
+      {
+        "path": "/failure/stderr",
+        "matches": "transcribepsy2-cli: error: unsupported_model: --model \".*\" is not a GGUF file\n"
+      },
+      {
+        "path": "/failureEvents",
+        "length": 3,
+        "each": [
+          {
+            "path": "/process",
+            "matches": "TranscribePsy2\\.callbacks\\.[0-9a-f]{32}"
+          }
+        ]
+      },
+      {
+        "path": "/failureEvents/0/name",
+        "equals": "onStatus"
+      },
+      {
+        "path": "/failureEvents/0/frame/kind",
+        "equals": "status"
+      },
+      {
+        "path": "/failureEvents/0/frame/state",
+        "equals": "starting"
+      },
+      {
+        "path": "/failureEvents/0/frame/seq",
+        "equals": 1
+      },
+      {
+        "path": "/failureEvents/0/frame/session",
+        "matches": "[0-9a-f]{32}"
+      },
+      {
+        "path": "/failureEvents/1/name",
+        "equals": "onError"
+      },
+      {
+        "path": "/failureEvents/1/frame/code",
+        "equals": "unsupported_model"
+      },
+      {
+        "path": "/failureEvents/1/frame/fatal",
+        "equals": true
+      },
+      {
+        "path": "/failureEvents/1/frame/seq",
+        "equals": 2
+      },
+      {
+        "path": "/failureEvents/2/name",
+        "equals": "onStatus"
+      },
+      {
+        "path": "/failureEvents/2/frame/state",
+        "equals": "finished"
+      },
+      {
+        "path": "/failureEvents/2/frame/status",
+        "equals": "failed"
+      },
+      {
+        "path": "/failureEvents/2/frame/exitCode",
+        "equals": 3
+      },
+      {
+        "path": "/failureEvents/2/frame/error/code",
+        "equals": "unsupported_model"
+      },
+      {
+        "path": "/staleStop/status",
+        "equals": "failed"
+      },
+      {
+        "path": "/staleStop/finished",
+        "equals": true
+      },
+      {
+        "path": "/terminateFresh",
+        "equals": {
+          "ok": true,
+          "requested": 0,
+          "remaining": 0
+        }
+      },
+      {
+        "path": "/protocol/ok",
+        "equals": false
+      },
+      {
+        "path": "/protocol/stdout",
+        "equals": "not json"
+      },
+      {
+        "path": "/protocol/error/code",
+        "equals": "invalid_protocol"
+      },
+      {
+        "path": "/protocolTypes",
+        "length": 2,
+        "each": [
+          {
+            "path": "/ok",
+            "equals": false
+          },
+          {
+            "path": "/error/code",
+            "equals": "invalid_protocol"
+          },
+          {
+            "path": "/error/message",
+            "equals": "Unsupported CLI protocol version"
+          },
+          {
+            "path": "/value",
+            "absent": true
+          }
+        ]
+      },
+      {
+        "path": "/protocolNull/error",
+        "equals": {
+          "code": "invalid_protocol",
+          "message": "Unsupported CLI protocol version"
+        }
+      },
+      {
+        "path": "/protocolNull/value",
+        "absent": true
+      },
+      {
+        "path": "/protocolScalars",
+        "length": 5,
+        "each": [
+          {
+            "path": "/ok",
+            "equals": false
+          },
+          {
+            "path": "/error/code",
+            "equals": "invalid_protocol"
+          },
+          {
+            "path": "/error/message",
+            "equals": "CLI response must be a JSON object"
+          },
+          {
+            "path": "/value",
+            "absent": true
+          }
+        ]
+      },
+      {
+        "path": "/protocolKind/error",
+        "equals": {
+          "code": "invalid_protocol",
+          "message": "Expected a check frame, got status"
+        }
+      },
+      {
+        "path": "/protocolLines/error",
+        "equals": {
+          "code": "invalid_protocol",
+          "message": "CLI response lines before the result must be warning frames"
+        }
+      },
+      {
+        "path": "/protocolWarning/ok",
+        "equals": true
+      },
+      {
+        "path": "/protocolWarning/value",
+        "equals": {
+          "protocol": 1,
+          "kind": "check",
+          "seq": 2
+        }
+      },
+      {
+        "path": "/protocolWarning/warnings",
+        "equals": [
+          {
+            "protocol": 1,
+            "kind": "warning",
+            "seq": 1,
+            "code": "backend_fallback",
+            "message": "m"
+          }
+        ]
       }
-     }
     ]
-   },
-   {
-    "path": "/missingFile",
-    "equals": {
-     "ok": false,
-     "error": {
-      "code": "invalid_argument",
-      "message": "Executable File and arguments Collection are required"
-     }
-    }
-   },
-   {
-    "path": "/missingArguments",
-    "equals": {
-     "ok": false,
-     "error": {
-      "code": "invalid_argument",
-      "message": "Executable File and arguments Collection are required"
-     }
-    }
-   }
-  ]
- }
+  },
+  "execution": {
+    "successPaths": [
+      "/renamedExecutable"
+    ],
+    "assertions": [
+      {
+        "path": "/renamedExecutable",
+        "equals": {
+          "ok": true,
+          "stdout": "{\"protocol\":1,\"version\":\"0.1.1\"}\n",
+          "stderr": "",
+          "exitCode": 0
+        }
+      },
+      {
+        "path": "/fileArgument",
+        "equals": {
+          "exitCode": 3,
+          "code": "unsupported_model",
+          "roundTrip": true
+        }
+      },
+      {
+        "path": "/folderArgument",
+        "equals": {
+          "exitCode": 3,
+          "code": "model_not_found",
+          "roundTrip": true
+        }
+      },
+      {
+        "path": "/missing/ok",
+        "equals": false
+      },
+      {
+        "path": "/missing/error/code",
+        "equals": "missing_executable"
+      },
+      {
+        "path": "/missing/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/unsupported/ok",
+        "equals": false
+      },
+      {
+        "path": "/unsupported/error/code",
+        "equals": "unsupported_architecture"
+      },
+      {
+        "path": "/unsupported/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/launch/ok",
+        "equals": false
+      },
+      {
+        "path": "/launch/error/code",
+        "equals": "launch_failed"
+      },
+      {
+        "path": "/launch/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/rejectedArguments",
+        "length": 9,
+        "each": [
+          {
+            "path": "/result",
+            "equals": {
+              "ok": false,
+              "error": {
+                "code": "invalid_argument",
+                "message": "Arguments must be Text, File or Folder"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "path": "/rejectedNul",
+        "length": 3,
+        "each": [
+          {
+            "path": "",
+            "equals": {
+              "ok": false,
+              "error": {
+                "code": "invalid_argument",
+                "message": "NUL is not permitted in process arguments"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "path": "/missingFile",
+        "equals": {
+          "ok": false,
+          "error": {
+            "code": "invalid_argument",
+            "message": "Executable File and arguments Collection are required"
+          }
+        }
+      },
+      {
+        "path": "/missingArguments",
+        "equals": {
+          "ok": false,
+          "error": {
+            "code": "invalid_argument",
+            "message": "Executable File and arguments Collection are required"
+          }
+        }
+      }
+    ]
+  }
 }

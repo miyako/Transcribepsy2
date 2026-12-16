@@ -21,7 +21,7 @@ cmake_policy(SET CMP0091 NEW)
 cmake_policy(SET CMP0077 NEW)
 cmake_policy(SET CMP0135 NEW)
 
-project(transcribepsy2-cli VERSION 0.1.0 LANGUAGES C CXX)
+project(transcribepsy2-cli VERSION 0.1.1 LANGUAGES C CXX)
 if(APPLE)
   enable_language(OBJC OBJCXX)
 endif()

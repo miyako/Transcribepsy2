@@ -25,7 +25,7 @@ example `backend_fallback`) are returned in `warnings`.
 
 | Method | Result `value` | Timeout |
 | --- | --- | --- |
-| `version()` | `{"protocol":1,"version":"0.1.0"}` | 30 s |
+| `version()` | `{"protocol":1,"version":"0.1.1"}` | 30 s |
 | `devices()` | `{kind:"devices"; devices:[{id; name; kind:"capture"; isDefault}]}` | 30 s |
 | `permission($request : Boolean)` | `{kind:"permission"; microphone; requested; requestSupported}` | 30 s, 130 s with `$request` |
 | `check($options)` | `{kind:"check"; modelType; modelVariant; backend; fits; requiredBytes; freeBytes; loadMs; strategies; compiledBackends; …}` | `$options.timeout` or 120 s |

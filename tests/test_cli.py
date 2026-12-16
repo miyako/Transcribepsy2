@@ -104,7 +104,7 @@ class CppCLI(unittest.TestCase):
                            diagnostic("invalid_arguments", message))
 
     def test_version(self):
-        self.assert_result(["--version"], 0, b'{"protocol":1,"version":"0.1.0"}\n', b"")
+        self.assert_result(["--version"], 0, b'{"protocol":1,"version":"0.1.1"}\n', b"")
 
     def test_help(self):
         result = self.run_cli(["--help"])
