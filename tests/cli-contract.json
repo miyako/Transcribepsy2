@@ -1,10 +1,183 @@
 {
-  "schema": 1,
-  "cases": [
-    {"args": ["--version"], "exitCode": 0, "stdout": {"protocol": 1, "version": "$VERSION"}, "stderr": ""},
-    {"args": ["greet", "--name", "世界 café"], "exitCode": 0, "stdout": {"protocol": 1, "message": "Hello, 世界 café!"}, "stderr": ""},
-    {"args": ["greet", "--name", "quote\" slash\\\n"], "exitCode": 0, "stdout": {"protocol": 1, "message": "Hello, quote\" slash\\\n!"}, "stderr": ""},
-    {"args": ["greet", "--name", ""], "exitCode": 2, "stdout": "", "stderr": {"protocol": 1, "error": {"code": "invalid_arguments", "message": "expected greet --name <non-empty UTF-8 name> or --version"}}},
-    {"args": ["unknown"], "exitCode": 2, "stdout": "", "stderr": {"protocol": 1, "error": {"code": "invalid_arguments", "message": "expected greet --name <non-empty UTF-8 name> or --version"}}}
-  ]
+ "schema": 1,
+ "cases": [
+  {
+   "args": [
+    "--version"
+   ],
+   "exitCode": 0,
+   "stdout": {
+    "protocol": 1,
+    "version": "$VERSION"
+   },
+   "stderr": ""
+  },
+  {
+   "args": [
+    "--help"
+   ],
+   "exitCode": 0,
+   "stdoutPattern": "(?s)transcribepsy2-cli: QVAC TranscribePsy2 transcription for the TranscribePsy2 4D component\n.*\nexit codes: 0 ok, 2 arguments, 3 model, 4 audio, 5 runtime\\.\n",
+   "stderr": ""
+  },
+  {
+   "args": [
+    "permission"
+   ],
+   "exitCode": 0,
+   "stdoutPattern": "\\{\"protocol\":1,\"kind\":\"permission\",\"seq\":1,\"microphone\":\"(authorized|denied|restricted|notDetermined|unknown)\",\"requested\":false,\"requestSupported\":(true|false)\\}\n",
+   "stderr": ""
+  },
+  {
+   "args": [
+    "greet"
+   ],
+   "exitCode": 2,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "invalid_arguments",
+    "message": "unknown command \"greet\"; expected --version, --help, devices, permission, check, transcribe or serve",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: invalid_arguments: unknown command \"greet\"; expected --version, --help, devices, permission, check, transcribe or serve\n"
+  },
+  {
+   "args": [],
+   "exitCode": 2,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "invalid_arguments",
+    "message": "a command is required; run --help",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: invalid_arguments: a command is required; run --help\n"
+  },
+  {
+   "args": [
+    "serve"
+   ],
+   "exitCode": 2,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "invalid_arguments",
+    "message": "serve requires --model <path to a TranscribePsy2 GGUF>",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: invalid_arguments: serve requires --model <path to a TranscribePsy2 GGUF>\n"
+  },
+  {
+   "args": [
+    "serve",
+    "--model",
+    "m.gguf",
+    "--language",
+    "ja"
+   ],
+   "exitCode": 2,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "invalid_arguments",
+    "message": "--language must be one of auto, en, other, got \"ja\"",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: invalid_arguments: --language must be one of auto, en, other, got \"ja\"\n"
+  },
+  {
+   "args": [
+    "check",
+    "--model",
+    "m.gguf",
+    "--threads",
+    "four"
+   ],
+   "exitCode": 2,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "invalid_arguments",
+    "message": "--threads must be an integer from 0 to 256, got \"four\"",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: invalid_arguments: --threads must be an integer from 0 to 256, got \"four\"\n"
+  },
+  {
+   "args": [
+    "transcribe",
+    "--model",
+    "m.gguf"
+   ],
+   "exitCode": 2,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "invalid_arguments",
+    "message": "transcribe requires --wav <path to an audio file>",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: invalid_arguments: transcribe requires --wav <path to an audio file>\n"
+  },
+  {
+   "args": [
+    "serve",
+    "--model",
+    "m.gguf",
+    "--source",
+    "file"
+   ],
+   "exitCode": 2,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "invalid_arguments",
+    "message": "--source file requires --file <path>",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: invalid_arguments: --source file requires --file <path>\n"
+  },
+  {
+   "args": [
+    "check",
+    "--model",
+    "/nonexistent dir/模型 \"q\".gguf"
+   ],
+   "exitCode": 3,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "model_not_found",
+    "message": "--model \"/nonexistent dir/模型 \\\"q\\\".gguf\" does not exist",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: model_not_found: --model \"/nonexistent dir/模型 \\\"q\\\".gguf\" does not exist\n"
+  },
+  {
+   "args": [
+    "check",
+    "--model",
+    "tests/cli-contract.json"
+   ],
+   "exitCode": 3,
+   "stdout": {
+    "protocol": 1,
+    "kind": "error",
+    "seq": 1,
+    "code": "unsupported_model",
+    "message": "--model \"tests/cli-contract.json\" is not a GGUF file",
+    "fatal": true
+   },
+   "stderr": "transcribepsy2-cli: error: unsupported_model: --model \"tests/cli-contract.json\" is not a GGUF file\n"
+  }
+ ]
 }

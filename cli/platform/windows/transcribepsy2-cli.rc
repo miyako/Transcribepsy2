@@ -1,0 +1,26 @@
+#include <winver.h>
+#define RT_MANIFEST_ID 1
+RT_MANIFEST_ID 24 "transcribepsy2-cli.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION    TRANSCRIBEPSY2_VERSION_RC
+ PRODUCTVERSION TRANSCRIBEPSY2_VERSION_RC
+ FILEOS         VOS_NT_WINDOWS32
+ FILETYPE       VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName",      "miyako"
+      VALUE "FileDescription",  "TranscribePsy2 transcription CLI for 4D"
+      VALUE "InternalName",     "transcribepsy2-cli"
+      VALUE "OriginalFilename", "transcribepsy2-cli.exe"
+      VALUE "ProductName",      "Transcribepsy2"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

@@ -1,245 +1,135 @@
-# 4D CLI component template
+# Transcribepsy2
 
-An agent-ready **real 4D component project** wrapping a native CLI on macOS and
-Windows. Choose **Go, Rust or C++**; initialization keeps only that starter.
-The working greeting example uses the same deterministic UTF-8 JSON protocol in
-each language. Replace the example with your feature, not the generic adapter.
+On-device, continuous speech-to-text for 4D with
+[QVAC TranscribePsy2](https://huggingface.co/blog/qvac/transcribepsy2).
+A real **CLI-backed 4D component**: the namespaced class
+`cs.TranscribePsy2.Transcriber` launches the bundled native
+`transcribepsy2-cli` through `4D.SystemWorker`, which loads one GGUF model per
+session, captures and segments audio, runs the Parakeet engine and streams
+transcript events back as NDJSON. It is not a 4D plug-in, opens no TCP port and
+runs no HTTP server.
 
-## Start here: THINK / ASK → RUN
-
-Read [AGENTS.md](AGENTS.md), the canonical detailed implementation/acceptance
-playbook. Resolve exact GitHub identity/case, one language, an independent unique
-namespace, CLI basename and feature semantics **before** initialization.
-Do not initialize the original template repository; check its actual remote
-using the playbook's identity rules.
-
-For Copilot, the short [.github/copilot-instructions.md](.github/copilot-instructions.md)
-points to that guide; the task-specific
-[4d-cli-component skill](.github/skills/4d-cli-component/SKILL.md) uses the
-[official project skill convention](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills).
-Supported clients select relevant skills, but file presence does not guarantee
-session discovery/invocation. In Copilot CLI, `/skills reload` and
-`/skills info 4d-cli-component` inspect discovery; these are slash commands, not
-shell commands. Read the playbook directly if the client does not load the skill.
-
-Follow the dedicated [workflow-building phase](AGENTS.md#workflow-adoption-and-reference-boundaries)
-after initialization; inherited YAML alone does not complete repository setup.
-
-## Use this template
-
-Click **Use this template → Create a new repository**, then prompt your agent:
-
-> Implement a 4D component in this repository that [FEATURE]. Use [Go/Rust/C++],
-> unique class namespace [NAMESPACE], CLI basename [CLI_NAME], and these
-> constraints: [DEPENDENCIES, LICENSE, LIMITS, ERROR BEHAVIOR]. Follow AGENTS.md,
-> initialize the exact destination repository name, implement the feature and
-> its host API/docs/tests, and deliver a compiled component release. Report
-> unvalidated platforms and required setup honestly.
-
-For a local package rather than publication, say so explicitly. Unsigned local
-free tool4d acceptance needs no signing secret, license activation, tag/release
-or repository settings. Partial local validation is **NOT release ready**.
-
-```sh
-python3 scripts/initialize.py --repository hello-tools --namespace AcmeHello \
-  --cli hello-cli --language go --feature "The requested feature"
-```
-
-The repository argument is the **exact new GitHub repository basename**, not
-`owner/name`, the worktree name or this template's original name. Validation
-allows ASCII letters/digits/`_`/`-` up to 80 characters, namespace identifiers
-up to 31 characters, and lowercase CLI letters/digits/`-` up to 63 characters.
-Namespace uniqueness across a host's components is the user's responsibility.
-
-Initialization renames the component root, project, catalog name/UUID, XML
-namespace, CLI identity/manifests, class docs, README samples, host fixtures and
-package metadata. Workflows derive paths/asset names from `template.json`.
-It stages/validates replacements first, preserves binary icons and keeps only
-the selected `cli/`. Identical reruns are unchanged; conflicting reconfiguration
-requires a fresh template. **The feature description is recorded, not automatically
-implemented.** Read [AGENTS.md](AGENTS.md) for the end-to-end agent workflow.
-
-After initialization, optional `scripts/rename_feature.py --root . --class NAME`
-rewrites only the known Greeting identity/configuration registry. It does **not**
-implement the new API or protocol. Follow the playbook's full replacement
-inventory, including build smoke tests, host assertions and completion metadata.
-
-The uninitialized template is **not releasable** and normal template CI does not
-install three unrelated language toolchains.
-
-Before initialization or workflow tests, install the pinned development parser
-(preferably in a virtual environment) and validate the inherited contract:
-
-```sh
-python3 -m pip install -r tooling/requirements-workflow.txt
-python3 scripts/workflow_contract.py --root .
-```
-
-See [the enforced `workflow-contract.json` configuration](AGENTS.md#enforced-generated-contract-and-bounded-configuration)
-and [release entry points and handoff rules](AGENTS.md#release-entry-points-handoff-and-bounded-waiting).
-
-### Workflow setup is an adoption gate
-
-Keep exactly **Build**, **Bump version**, **CI**, with files `build.yml`,
-`bump-version.yml`, `ci.yml`. Compare the
-[component reference](https://github.com/miyako/shadow/actions) and
-[CLI/dependency reference](https://github.com/miyako/docling-4d/actions)
-semantically, not by copying their YAML: the
-[playbook comparison](AGENTS.md#workflow-adoption-and-reference-boundaries)
-explains their differences and separates standalone CLI and component duties.
-Preserve immutable Build provenance, nonpublishing CI and source-only Bump
-version; the three names do not imply automatic chaining.
-
-An initialized destination with an Apple release workflow must have the six
-repository Actions secret names listed below **even when its current signing
-policy is unsigned**. Initialization cannot inherit/provision them. After
-the workflow files reach the default branch through authorized review, run:
-
-```sh
-python3 scripts/workflow_contract.py --root . --repository OWNER/REPOSITORY
-```
-
-This opt-in read-only check validates local semantics/checkout origin, the canonical
-GitHub repository, exactly three active registered workflows, default-branch
-workflow blob hashes matching local files and the six secret names/timestamps.
-Missing/renamed/disabled/extra/stale workflows or missing
-secret names produce failed JSON and exit 2; access errors fail explicitly.
-Without `--repository`, validation stays offline, including in ordinary CI.
-The live report separates `workflow_setup_ready` from `release_ready:false`;
-names cannot prove credential validity, signing or runtime acceptance.
-Matching workflow files do not establish runtime acceptance of the full local revision.
-
-Use the [user-owned credential setup guide](AGENTS.md#user-owned-credential-setup-and-reuse)
-and the bundled helper in the user's terminal, then repeat the name-only check.
-Agents never read/upload credential values or execute Keychain/setup commands.
-Missing names leave setup incomplete, not silently optional or bypassed by an
-unsigned release. Local unsigned acceptance and nonpublishing CI still need no
-credentials. Setup does not change signing policy or authorize publication.
-
-## Requirements and specifications
-
-| Surface | Specification |
+| | |
 | --- | --- |
-| 4D source | Project compatibilityVersion 2060; 4D 20.7 LTS tool4d used locally |
-| Host installation | Dependency manager GitHub support: 20 R6 or later / compatible current LTS; confirm your release |
-| macOS CLI | macOS 12+ with pinned Go 1.26; Rust/C++ deploy to 11+; universal x86_64 + arm64; follow your 4D host's requirements |
-| Windows CLI | x64, hosted Windows Server 2022; explicitly select `Windows-x64` in the API |
-| Windows ARM64 | No native CLI artifact or verified native 4D compiler target; x64 emulation is not a supported/tested promise |
-| Go | CI 1.26.10 (source minimum 1.23), stdlib only, CGO disabled |
-| Rust | CI 1.99.1, edition 2021, std only |
-| C++ | C++17/CMake, hosted Xcode/MSVC, static Windows CRT |
-| Python | 3.10+ locally, CI 3.12 |
+| Repository / component | `Transcribepsy2` (`Transcribepsy2.4dbase`, `Transcribepsy2.zip`) |
+| Namespace / class | `TranscribePsy2` → `cs.TranscribePsy2.Transcriber` |
+| CLI | `transcribepsy2-cli` (C++17, CMake), `Resources/bin/{macOS,Windows}` |
+| Engine | [`qvac-fabric-speech.cpp`](https://github.com/tetherto/qvac-fabric-speech.cpp) `931b63be…` + fabric ggml `3cefcca8…`, statically linked |
+| Targets | macOS universal (arm64 + x86_64, macOS 12+), Windows x64; no Windows ARM64 |
+| Models | not bundled; see [docs/models.md](docs/models.md) |
 
-Only the selected language is built. Pins are a starting point, not a security
-support promise: update deliberately and repeat checks. GitHub services runner
-images/Xcode/MSVC, so compiler patch versions are not immutable.
-`package.json` is name/version metadata, not a Node application.
+> **Status:** implemented and validated locally on Apple Silicon only (CLI,
+> real-model lifecycle, source-mode 4D host, 4D compilation). Intel macOS,
+> Windows, the packaged compiled component and signing are **not yet validated**;
+> see [docs/decisions.md](docs/decisions.md) for the evidence matrix and open items.
 
-## Architecture and exposed API
-
-### Choose the architecture, not a hybrid
-
-| Choice | Execution and installation |
-| --- | --- |
-| **CLI-backed component: this template** | Host code calls component classes, which launch a bundled native CLI in a separate process through `4D.SystemWorker`. Install the component via the Dependency manager or `Components/`; its executable ships in `Resources/bin/`. |
-| **Native 4D plug-in: separate architecture** | Native code integrates through the 4D plug-in SDK. Install the plug-in in the host using 4D's supported plug-in installation mechanism, not inside a component. |
-
-If native 4D SDK integration is required, choose the separate host-installed
-plug-in architecture and make its host installation and compatibility requirements
-explicit. Do not generate or recommend a component-over-plug-in hybrid as a
-self-contained component solution. A component cannot privately load or deploy
-a 4D plug-in; wrapping plug-in commands cannot hide, eliminate or satisfy the
-host plug-in installation requirement. This is a deployment boundary, not a
-blanket restriction on host code calling commands from an installed plug-in:
-such a plug-in remains an explicit host dependency.
-See the canonical [architecture-selection rules](AGENTS.md#architecture-and-deployment-boundary).
-
-```text
-template.json                         initialization/release identity
-cli/                                  one selected language implementation
-component/<repository>/
-  Project/<repository>.4DProject       real 4D anchor
-  Project/Sources/Classes/
-    _CLI.4dm                          generic resource resolver
-    _Process.4dm                      generic quoting/execution/status adapter
-    Greeting.4dm                      replaceable feature API
-  Project/Sources/Methods/_CaptureError.4dm
-  Documentation/Classes/*.md           class contracts
-  Resources/logo.png + logo.svg        copied from assets/ by the build
-  Resources/bin/macOS/<cli>            assembled universal executable
-  Resources/bin/Windows/<cli>.exe      x64 executable
-tooling/compiler/                     real Compile project driver
-tests/host/                           namespaced host runtime fixture
-tests/host/contract.json              feature/execution host assertion registry
-tests/cli-contract.json               configurable native CLI smoke vectors
-scripts/                              initialize/build/compile/package/test
-```
-
-The **component/project/catalog/package/release ZIP name MUST equal the repository
-basename** for dependency-manager releases. Namespace is independent:
-`settings.4DSettings` is XML with
-`<general component_classStore_name="TemplateCLI"/>`.
-Host code uses `cs.TemplateCLI.Greeting`; internal code uses `cs.Greeting`.
-4D shares classes through the namespace: underscores are internal **by
-convention**, not private access or an exported-class manifest.
-
-Class docs:
-[Greeting](component/4d-component-template/Documentation/Classes/Greeting.md),
-[_CLI](component/4d-component-template/Documentation/Classes/_CLI.md),
-[_Process](component/4d-component-template/Documentation/Classes/_Process.md).
-The actual compiler generates `Resources/en.lproj/syntaxEN.json`, preventing
-stale completion metadata.
-
-### Working host sample
-
-After installation, use your initialized namespace:
+## Use from 4D
 
 ```4d
-var $tool : cs.TemplateCLI.Greeting
-var $result : Object
+var $t : cs.TranscribePsy2.Transcriber
+var $state : Object
 var $target : Text
 $target:="macOS-universal"
 If (Is Windows)
   $target:="Windows-x64"
 End if
-$tool:=cs.TemplateCLI.Greeting.new($target)
-$result:=$tool.greet("4D")
-If ($result.ok)
-  ALERT($result.value.message)  // Hello, 4D!
-Else
-  ALERT($result.error.code+": "+$result.error.message)
-End if
+$t:=cs.TranscribePsy2.Transcriber.new($target)
+
+$state:=$t.start(New object(\
+  "model"; "/Users/me/Models/transcribepsy2-250m-eu-sub-q8_0.gguf"; \
+  "source"; "mic"); \
+  New object(\
+  "onPartial"; Formula(Caption_partial($1)); \
+  "onFinal"; Formula(Caption_final($1)); \
+  "onStatus"; Formula(Caption_status($1)); \
+  "onError"; Formula(Caption_error($1))))
+// ... later
+$t.stop()                 // graceful: final transcript of the open utterance, then exit
+ALERT($t.getTranscript())
 ```
 
-Calls are synchronous with a 30-second process timeout. Success preserves
-`{ok:true,stdout,stderr,exitCode:0,value}`. Failure has `ok:false`,
-`error:{code,message{,details}}`; process output/status are retained when
-available, while prelaunch errors do not invent an exit code.
-Missing executable, unsupported target/platform, invalid argument, launch
-failure, abnormal termination, nonzero CLI status and malformed protocol are
-explicit. Nonempty stderr alone is not failure. No PATH fallback, runtime
-download, unchecked chmod or global host error handler.
+`start()` validates its options, launches the session asynchronously and
+returns a shared state object at once (`status:"starting"`). The status becomes
+`running` only after the CLI's `ready` frame. Callbacks run on a dedicated
+callbacks worker with a copied frame; update forms from them with `CALL FORM`.
+A partial replaces the previous partial of the same utterance `id`; a final
+commits it. In the host's `On Exit`, call
+`cs.TranscribePsy2.Transcriber.new($target).terminate()`: a fresh instance
+terminates every running session of the component.
+
+Synchronous helpers: `version()`, `devices()`, `permission($request)`,
+`check($options)` and `transcribeFile($audio; $options)`. Full API, options,
+events and state: [Transcriber](component/Transcribepsy2/Documentation/Classes/Transcriber.md).
+
+**macOS microphone permission** is attributed to the host application (4D or
+your merged app), which must declare `NSMicrophoneUsageDescription`. Windows
+uses Settings › Privacy › Microphone › *Let desktop apps access your microphone*.
+
+## How it works
+
+```text
+host ── cs.TranscribePsy2.Transcriber.start()
+          └─ CALL WORKER "TranscribePsy2.<epoch>"   (_TranscriberAgent owns one SystemWorker)
+               ├─ argv ───────────▶ transcribepsy2-cli serve --model … --session <epoch>
+               ├─ stdin ──────────▶ {"cmd":"pause"|"resume"|"flush"|"get_stats"|"stop"}  (or raw PCM)
+               ├─ stdout ◀───────── NDJSON frames: status, ready, speech, partial, final, stats, warning, error, stopped
+               └─ CALL WORKER "TranscribePsy2.callbacks.<epoch>" ─▶ host formulas
+```
+
+Inside the CLI: capture (miniaudio: Core Audio / WASAPI) → 16 kHz mono float →
+bounded queue → adaptive energy VAD → utterances → `Engine::transcribe_samples`
+on one engine instance → protocol writer. TranscribePsy2 GGUFs load as standard
+TDT models, for which the pinned engine's push stream re-encodes 30-second
+windows, so the CLI uses the **`vad-utterance` strategy**: re-decoded partials
+while speech is open and one final per utterance. `ready.strategy` reports it;
+this is not token-by-token streaming. See [docs/architecture.md](docs/architecture.md),
+[docs/protocol.md](docs/protocol.md), [docs/cli.md](docs/cli.md) and
+[docs/audio.md](docs/audio.md).
 
 ### CLI contract
 
-UTF-8, exactly one JSON line, LF on both systems, protocol version 1:
+stdout carries NDJSON protocol frames only (UTF-8, one object per LF-terminated
+line, flushed per frame, at most 256 KiB); stderr carries plain-text diagnostics.
 
 | Invocation | Status / stdout / stderr |
 | --- | --- |
-| `component-cli greet --name "4D"` | 0 / `{"protocol":1,"message":"Hello, 4D!"}` + LF / empty |
-| `component-cli --version` | 0 / `{"protocol":1,"version":"0.1.0"}` + LF / empty |
-| Invalid/unknown/missing/duplicate args, empty or malformed UTF-8 name | 2 / empty / error JSON below + LF |
+| `transcribepsy2-cli --version` | 0 / `{"protocol":1,"version":"0.1.0"}` + LF / empty |
+| `transcribepsy2-cli devices` | 0 / one `devices` frame |
+| `transcribepsy2-cli permission [--request]` | 0 / one `permission` frame |
+| `transcribepsy2-cli check --model <gguf>` | 0 / optional `warning` frames, one `check` frame |
+| `transcribepsy2-cli transcribe --model <gguf> --wav <audio>` | 0 / optional `warning` frames, one `final` frame |
+| `transcribepsy2-cli serve --model <gguf> [options]` | 0 / frame stream until stop, EOF or signal |
+| Any fatal error | 2 arguments, 3 model, 4 audio, 5 runtime / `error` frame / diagnostic line |
 
 ```json
-{"protocol":1,"error":{"code":"invalid_arguments","message":"expected greet --name <non-empty UTF-8 name> or --version"}}
+{"protocol":1,"kind":"error","seq":1,"code":"invalid_arguments","message":"--language must be one of auto, en, other, got \"ja\"","fatal":true}
 ```
 
-No shell is used. `4D.SystemWorker.new` takes **command-line Text**, not argv
-Collection. Each literal argument/path is quoted; File/Folder virtual Resources
-paths are expanded with actual 4D APIs. stdin closes immediately. UTF-8 names,
-spaces, quotes, backslashes, newlines and metacharacters are data. Windows CRT
-and 4D macOS parsing require real native round-trip checks, not shell tests.
-Add an explicit Blob mode if your future feature returns binary output.
+Error messages name the offending option and value. Exit codes and every frame
+are specified in [docs/cli.md](docs/cli.md) and [docs/protocol.md](docs/protocol.md).
+
+## Development
+
+```sh
+python3 scripts/build_cli.py --root . --target macos-arm64   # pinned engine, unit + contract tests
+python3 -m unittest discover -s tests -v
+TRANSCRIBEPSY2_MODEL=/path/model.gguf python3 -m unittest tests.test_cli -v   # real-model tests (macOS `say` fixtures)
+```
+
+The first configure downloads the two pinned source archives and verifies their
+SHA-256 (`cli/CMakeLists.txt`). Real-model 4D host evidence can be produced
+locally by passing a model and audio file to the fixture through
+`HOST_TEST_REQUEST` (see [docs/decisions.md](docs/decisions.md)).
+
+The three inherited workflows (**CI**, **Bump version**, **Build**) are
+validated against `workflow-contract.json` with `scripts/workflow_contract.py`
+(install its pinned parser from `tooling/requirements-workflow.txt`).
+
+This repository was initialized from
+[`miyako/4d-component-template`](https://github.com/miyako/4d-component-template);
+[AGENTS.md](AGENTS.md) is the canonical build, acceptance and release playbook.
+Its workflow-building phase is described in
+[workflow adoption](AGENTS.md#workflow-adoption-and-reference-boundaries).
 
 ## Install after release
 
@@ -255,7 +145,7 @@ Alternatively declare in the host's `Project/Sources/dependencies.json`:
 {
   "version": 2100,
   "dependencies": {
-    "hello-tools": {"github": "OWNER/hello-tools", "tag": "0.1.0"}
+    "Transcribepsy2": {"github": "miyako/Transcribepsy2", "tag": "0.1.0"}
   }
 }
 ```
@@ -695,46 +585,36 @@ The script validates the pair and rejects anything else. Never rename SVG to PNG
 
 ## Remarks and validation limitations
 
-No PDF settings/algorithms, tables/authentication schema, async queue, network
-installer or external PATH search. Generic helpers are internal-by-convention.
-Implement cancellation/streaming explicitly for features needing more than the
-finite synchronous timeout.
+The session API is asynchronous (one worker per session, one callbacks worker,
+generation-bound control); one-shot helpers are synchronous with finite
+timeouts. Model weights are not bundled or downloaded. Japanese and general
+multilingual recognition are not promised: published TranscribePsy2 coverage is
+European-language-only.
 
-Local Apple Silicon validation covers all three CLI starters, initialization,
-icon/package invariants, actual free tool4d compilation and namespaced host
-calls against both source and the unpacked source-stripped release artifact,
-including `Is compiled mode = True`. Hosted Windows/macOS Intel, Windows **4D** quoting, dependency-manager
-download from a new release, and signing are separate observations; Python or
-CLI tests alone do not prove them. See PR results for exact observed checks.
+Observed locally on Apple Silicon (macOS 27, tool4d 20.7 build 101905): native
+arm64 CLI unit/contract/real-model tests, source-mode host tests with and without
+a real model, and actual 4D compilation. Not observed: Intel macOS and Windows
+execution, the packaged compiled component (packaging requires same-commit
+Windows and macOS x64 artifacts from native CI), dependency-manager install,
+signing and notarization. The exact matrix is in
+[docs/decisions.md](docs/decisions.md).
 
 ## Licensing and provenance
 
-New scaffold, CLI starters, tests and original icon are **MIT**: [LICENSE](LICENSE).
-Keep its copyright/license in redistributed source/binary assets. Future bundled
-tools, libraries and static dependencies carry their own upstream license/NOTICE
-obligations: include notices in `component/<name>/Resources/licenses/`.
-4D/tool4d are separately licensed vendor tools, not MIT dependencies.
-Initialization copies the selected Go BSD or Rust MIT runtime notice from
-`cli-starters/<language>/licenses/` into packaged `Resources/licenses/`;
-packing rejects a missing baseline notice. This does **not** audit added
-dependencies or all runtime exceptions. Review Rust's release
-`COPYRIGHT-library.html` for applicable standard-library third-party notices,
-and Microsoft static-CRT redistribution terms for Windows C++ builds.
-System dylibs are not bundled by default. Recheck notices when changing
-toolchains, dependencies or linked runtime code.
+The component scaffold, CLI sources and tests are **MIT**: [LICENSE](LICENSE).
+The CLI statically links third-party code whose notices ship in
+[`Resources/licenses/`](component/Transcribepsy2/Resources/licenses/):
+QVAC Parakeet engine (Apache-2.0, with its NOTICE), ggml (MIT), miniaudio and
+dr_wav (public domain / MIT-0), pinned in `cli/CMakeLists.txt`. Windows builds
+link the Microsoft static CRT; review its redistribution terms. macOS system
+libraries and frameworks are not bundled. The TranscribePsy2 model weights are
+Apache-2.0 with a stated research/educational intended use; they are not
+redistributed here, and commercial redistribution needs legal review
+([docs/models.md](docs/models.md)). This file-presence inventory is not a legal
+audit. 4D/tool4d are separately licensed vendor tools.
 
-Conventions were verified from
-[pdfdistill-pdfcpu](https://github.com/miyako/pdfdistill-pdfcpu),
-[pdfdistill-qpdf](https://github.com/miyako/pdfdistill-qpdf),
-[pdfdistill-lopdf](https://github.com/miyako/pdfdistill-lopdf)
-(MIT, 2026 Keisuke Miyako), and
-[4d-class-compiler](https://github.com/miyako/4d-class-compiler)
-(MIT, 2022 Keisuke Miyako). No feature algorithms, binaries or artwork were copied.
-[4d-plugin-tutorial](https://github.com/miyako/4d-plugin-tutorial) inspired the
-agent-driven tutorial UX; this is a component/standalone CLI, not its native
-plug-in SDK/code. That tutorial is a separate host-installed plug-in architecture,
-not guidance for adding a private plug-in backend to this component.
-Official references:
+Initialized from [miyako/4d-component-template](https://github.com/miyako/4d-component-template)
+(MIT). Official references:
 [dependency naming](https://developer.4d.com/docs/Project/components),
 [Compile project](https://developer.4d.com/docs/commands/compile-project),
 [SystemWorker](https://developer.4d.com/docs/API/SystemWorkerClass) and

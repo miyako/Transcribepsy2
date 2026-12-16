@@ -1,8 +1,8 @@
 {
-  "name": "4d-component-template",
+  "name": "Transcribepsy2",
   "version": "0.1.0",
   "private": true,
-  "description": "Deterministic UTF-8 greeting example",
+  "description": "Continuous real-time speech transcription sessions with QVAC TranscribePsy2 (Parakeet GGUF) through a long-lived NDJSON CLI",
   "license": "MIT",
   "tool": {
     "platform": "macos",
