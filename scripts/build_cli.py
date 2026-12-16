@@ -129,10 +129,10 @@ def build(root, target, language=None, cross=False):
             ["cmake", "-S", str(source), "-B", str(output / "cmake"),
              "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_CXX_STANDARD=17", "-DCMAKE_CXX_EXTENSIONS=OFF",
              *architecture_options],
-            ["cmake", "--build", str(output / "cmake"), "--config", "Release"],
+            ["cmake", "--build", str(output / "cmake"), "--config", "Release", "--parallel"],
         ]
     for command in commands:
-        subprocess.run(command, cwd=source, env=env, check=True, timeout=600)
+        subprocess.run(command, cwd=source, env=env, check=True, timeout=3600)
     if target == native:
         if selected == "go":
             # The race detector requires cgo; the static build env above

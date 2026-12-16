@@ -13,7 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("host_runner", ROOT / "scripts/test_4d.py")
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
-CONTRACT = json.loads((ROOT / "tests/host/contract.json").read_text(encoding="utf-8"))
+# Runner-validation tests use the template's original exact-case contract as
+# test data: they exercise scripts/test_4d.py, not this destination's feature.
+# The destination's own contract (tests/host/contract.json, semantic caseCount
+# mode) is checked separately against a real recorded host status.
+CONTRACT = json.loads((ROOT / "tests/fixtures/template-host-contract.json").read_text(encoding="utf-8"))
 
 
 def valid_status(compiled=False):
@@ -235,6 +239,7 @@ class HostRunnerTests(unittest.TestCase):
         self.config = config
         (self.root / "template.json").write_text(json.dumps(config), encoding="utf-8")
         shutil.copytree(ROOT / "tests/host", self.root / "tests/host")
+        shutil.copy2(ROOT / "tests/fixtures/template-host-contract.json", self.root / "tests/host/contract.json")
         source = self.root / "component" / config["repository"]
         source.mkdir(parents=True)
         (source / "marker").write_text("source", encoding="utf-8")
@@ -250,7 +255,7 @@ class HostRunnerTests(unittest.TestCase):
     def fake_host(self, args, **kwargs):
         self.assertIsInstance(args, list)
         self.assertNotIn("shell", kwargs)
-        self.assertEqual(kwargs, {"check": True, "timeout": 120})
+        self.assertEqual(kwargs, {"check": True, "timeout": 300})
         self.assertIn("--startup-method=Smoke", args)
         request_path = Path(next(arg.split("=", 1)[1] for arg in args if arg.startswith("--user-param=")))
         self.assertIn("日本語", str(request_path))

@@ -1,0 +1,532 @@
+{
+	"_method_": {},
+	"cs.TranscribePsy2": {
+		"_TranscriberAgent": {
+			"new()": {
+				"Syntax": "**.new**( *state* : Object; *payload* : Object; *events* : Object )",
+				"Params": [
+					[
+						"state",
+						"Object",
+						"->"
+					],
+					[
+						"payload",
+						"Object",
+						"->"
+					],
+					[
+						"events",
+						"Object",
+						"->"
+					]
+				],
+				"Summary": ""
+			}
+		},
+		"Transcriber": {
+			"new()": {
+				"Syntax": "**.new**( *target* : Text )",
+				"Params": [
+					[
+						"target",
+						"Text",
+						"->"
+					]
+				],
+				"Summary": ""
+			}
+		},
+		"_CLI": {
+			"new()": {
+				"Syntax": "**.new**( *executableName* : Text; *target* : Text )",
+				"Params": [
+					[
+						"executableName",
+						"Text",
+						"->"
+					],
+					[
+						"target",
+						"Text",
+						"->"
+					]
+				],
+				"Summary": ""
+			}
+		}
+	},
+	"_TranscriberAgent": {
+		"finish()": {
+			"Syntax": "**.finish**( *exitCode* : Variant )",
+			"Params": [
+				[
+					"exitCode",
+					"Variant",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"onDataError()": {
+			"Syntax": "**.onDataError**( *worker* : 4D.SystemWorker; *event* : Object )",
+			"Params": [
+				[
+					"worker",
+					"4D.SystemWorker",
+					"->"
+				],
+				[
+					"event",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"onData()": {
+			"Syntax": "**.onData**( *worker* : 4D.SystemWorker; *event* : Object )",
+			"Params": [
+				[
+					"worker",
+					"4D.SystemWorker",
+					"->"
+				],
+				[
+					"event",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"onTerminate()": {
+			"Syntax": "**.onTerminate**( *worker* : 4D.SystemWorker; *event* : Object )",
+			"Params": [
+				[
+					"worker",
+					"4D.SystemWorker",
+					"->"
+				],
+				[
+					"event",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"control()": {
+			"Syntax": "**.control**( *operation* : Text; *data* : Variant )",
+			"Params": [
+				[
+					"operation",
+					"Text",
+					"->"
+				],
+				[
+					"data",
+					"Variant",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"onError()": {
+			"Syntax": "**.onError**( *worker* : 4D.SystemWorker; *event* : Object )",
+			"Params": [
+				[
+					"worker",
+					"4D.SystemWorker",
+					"->"
+				],
+				[
+					"event",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"launch()": {
+			"Syntax": "**.launch**()",
+			"Params": [],
+			"Summary": ""
+		},
+		"lastSeq": {
+			"Syntax": "lastSeq : Real"
+		},
+		"stopTimeout": {
+			"Syntax": "stopTimeout : Real"
+		},
+		"closing": {
+			"Syntax": "closing : Boolean"
+		},
+		"protocolFailed": {
+			"Syntax": "protocolFailed : Boolean"
+		},
+		"currentDirectory": {
+			"Syntax": "currentDirectory : 4D.Folder"
+		},
+		"encoding": {
+			"Syntax": "encoding : Text"
+		},
+		"worker": {
+			"Syntax": "worker : 4D.SystemWorker"
+		},
+		"dataType": {
+			"Syntax": "dataType : Text"
+		},
+		"callbacks": {
+			"Syntax": "callbacks : Text"
+		},
+		"killed": {
+			"Syntax": "killed : Boolean"
+		},
+		"err": {
+			"Syntax": "err : Text"
+		},
+		"finalized": {
+			"Syntax": "finalized : Boolean"
+		},
+		"events": {
+			"Syntax": "events : Object"
+		},
+		"out": {
+			"Syntax": "out : Text"
+		},
+		"command": {
+			"Syntax": "command : Text"
+		},
+		"hideWindow": {
+			"Syntax": "hideWindow : Boolean"
+		},
+		"stdinAudio": {
+			"Syntax": "stdinAudio : Boolean"
+		},
+		"state": {
+			"Syntax": "state : Object"
+		}
+	},
+	"Transcriber": {
+		"devices()": {
+			"Syntax": "**.devices**()->result : Object",
+			"Params": [
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"clearTranscript()": {
+			"Syntax": "**.clearTranscript**()",
+			"Params": [],
+			"Summary": ""
+		},
+		"getTranscript()": {
+			"Syntax": "**.getTranscript**()->text : Text",
+			"Params": [
+				[
+					"text",
+					"Text",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"getStats()": {
+			"Syntax": "**.getStats**()->stats : Object",
+			"Params": [
+				[
+					"stats",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"getStatus()": {
+			"Syntax": "**.getStatus**()->status : Object",
+			"Params": [
+				[
+					"status",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"stop()": {
+			"Syntax": "**.stop**( *wait* : Real )->state : Object",
+			"Params": [
+				[
+					"wait",
+					"Real",
+					"->"
+				],
+				[
+					"state",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"isRunning()": {
+			"Syntax": "**.isRunning**()->running : Boolean",
+			"Params": [
+				[
+					"running",
+					"Boolean",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"check()": {
+			"Syntax": "**.check**( *options* : Object )->result : Object",
+			"Params": [
+				[
+					"options",
+					"Object",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"flush()": {
+			"Syntax": "**.flush**()",
+			"Params": [],
+			"Summary": ""
+		},
+		"feed()": {
+			"Syntax": "**.feed**( *pcm* : 4D.Blob )",
+			"Params": [
+				[
+					"pcm",
+					"4D.Blob",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"pause()": {
+			"Syntax": "**.pause**()",
+			"Params": [],
+			"Summary": ""
+		},
+		"resume()": {
+			"Syntax": "**.resume**()",
+			"Params": [],
+			"Summary": ""
+		},
+		"transcribeFile()": {
+			"Syntax": "**.transcribeFile**( *audio* : Variant; *options* : Object )->result : Object",
+			"Params": [
+				[
+					"audio",
+					"Variant",
+					"->"
+				],
+				[
+					"options",
+					"Object",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"permission()": {
+			"Syntax": "**.permission**( *request* : Boolean )->result : Object",
+			"Params": [
+				[
+					"request",
+					"Boolean",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"start()": {
+			"Syntax": "**.start**( *options* : Object; *events* : Object )->state : Object",
+			"Params": [
+				[
+					"options",
+					"Object",
+					"->"
+				],
+				[
+					"events",
+					"Object",
+					"->"
+				],
+				[
+					"state",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"terminate()": {
+			"Syntax": "**.terminate**( *wait* : Real )->result : Object",
+			"Params": [
+				[
+					"wait",
+					"Real",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"version()": {
+			"Syntax": "**.version**()->result : Object",
+			"Params": [
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		}
+	},
+	"_CLI": {
+		"resolve()": {
+			"Syntax": "**.resolve**()->result : Object",
+			"Params": [
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"execute()": {
+			"Syntax": "**.execute**( *arguments* : Collection; *timeout* : Integer )->result : Object",
+			"Params": [
+				[
+					"arguments",
+					"Collection",
+					"->"
+				],
+				[
+					"timeout",
+					"Integer",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"get compiled()": {
+			"Syntax": "**.get compiled**()->compiled : Boolean",
+			"Params": [
+				[
+					"compiled",
+					"Boolean",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"target": {
+			"Syntax": "target : Text"
+		},
+		"executableName": {
+			"Syntax": "executableName : Text"
+		}
+	},
+	"_Process": {
+		"execute()": {
+			"Syntax": "**.execute**( *file* : 4D.File; *arguments* : Collection; *timeout* : Integer )->result : Object",
+			"Params": [
+				[
+					"file",
+					"4D.File",
+					"->"
+				],
+				[
+					"arguments",
+					"Collection",
+					"->"
+				],
+				[
+					"timeout",
+					"Integer",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"commandLine()": {
+			"Syntax": "**.commandLine**( *file* : 4D.File; *arguments* : Collection )->result : Object",
+			"Params": [
+				[
+					"file",
+					"4D.File",
+					"->"
+				],
+				[
+					"arguments",
+					"Collection",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"quote()": {
+			"Syntax": "**.quote**( *argument* : Text )->quoted : Text",
+			"Params": [
+				[
+					"argument",
+					"Text",
+					"->"
+				],
+				[
+					"quoted",
+					"Text",
+					"<-"
+				]
+			],
+			"Summary": ""
+		}
+	}
+}

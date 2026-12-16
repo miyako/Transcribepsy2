@@ -218,13 +218,22 @@ def test_4d(root, tool4d, component=None):
         executable.chmod(0o755)
         request = host / (_host_path_prefix("host request") + ".json")
         staged_output = host / (_host_path_prefix("host status") + ".json")
-        request.write_text(json.dumps({"status": str(staged_output),
-                                      "expectCompiled": component is not None,
-                                      "executable": str(executable)}, ensure_ascii=False) + "\n",
-                           encoding="utf-8")
+        payload = {"status": str(staged_output),
+                   "expectCompiled": component is not None,
+                   "executable": str(executable)}
+        # Optional local inputs for the fixture (for example large model files
+        # that CI does not have). They never replace the runner's own fields,
+        # and the contract assertions below stay the only acceptance criteria.
+        extra = os.environ.get("HOST_TEST_REQUEST")
+        if extra:
+            extra = json.loads(extra)
+            if not isinstance(extra, dict) or set(extra) & set(payload):
+                raise ValueError("HOST_TEST_REQUEST must be a JSON object without runner fields")
+            payload.update(extra)
+        request.write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8")
         subprocess.run([str(Path(tool4d).resolve()), str(host / "Project" / "Host.4DProject"),
                         "--skip-onstartup", "--startup-method=Smoke", "--dataless",
-                        "--user-param=" + str(request)], check=True, timeout=120)
+                        "--user-param=" + str(request)], check=True, timeout=300)
         _no_symlinks(staged_output, recursive=False)
         if not staged_output.is_file() or staged_output.is_symlink():
             raise ValueError("tool4d did not write host-status.json; host execution is unverified")

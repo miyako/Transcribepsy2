@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Embedded into the Mach-O (__TEXT,__info_plist). Codesign binds it to the
+     signature, so it must exist before signing and never be edited after. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.github.miyako.Transcribepsy2.transcribepsy2-cli</string>
+    <key>CFBundleName</key>
+    <string>transcribepsy2-cli</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@PROJECT_VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@PROJECT_VERSION@</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>transcribepsy2-cli transcribes speech from the selected microphone on this computer.</string>
+</dict>
+</plist>

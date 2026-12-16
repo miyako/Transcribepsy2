@@ -1,0 +1,28 @@
+Third-party code statically linked into transcribepsy2-cli
+==========================================================
+
+qvac-fabric-speech.cpp (Parakeet engine), Apache-2.0
+  https://github.com/tetherto/qvac-fabric-speech.cpp
+  commit 931b63be72e825671e3adc996139dd3a755d39a6
+  qvac-parakeet-LICENSE.txt, qvac-parakeet-NOTICE.txt
+
+ggml (fabric fork, from qvac-fabric-llm.cpp), MIT
+  https://github.com/tetherto/qvac-fabric-llm.cpp
+  commit 3cefcca8107194a372f015b13f27cd1aac301b67
+  ggml-LICENSE.txt
+
+miniaudio, public domain (Unlicense) or MIT-0
+  vendored by qvac-fabric-speech.cpp (engines/parakeet/examples/miniaudio.h)
+  miniaudio-LICENSE.txt
+
+dr_wav (dr_libs), public domain (Unlicense) or MIT-0
+  vendored by qvac-fabric-speech.cpp (engines/parakeet/src/dr_wav.h)
+  dr_wav-LICENSE.txt
+
+Runtime libraries
+  macOS: system libc++ and Apple frameworks (not bundled).
+  Windows: Microsoft Visual C++ static runtime (/MT); see Microsoft's
+  redistribution terms.
+
+Model weights (TranscribePsy2 GGUF) are not included.
+This inventory records notice files; it is not a legal audit.

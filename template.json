@@ -1,10 +1,11 @@
 {
   "schema": 1,
-  "initialized": false,
-  "repository": "4d-component-template",
-  "namespace": "TemplateCLI",
-  "cli": "component-cli",
-  "language": null,
-  "feature": "Deterministic UTF-8 greeting example",
-  "version": "0.1.0"
+  "initialized": true,
+  "repository": "Transcribepsy2",
+  "namespace": "TranscribePsy2",
+  "cli": "transcribepsy2-cli",
+  "language": "cpp",
+  "feature": "Continuous real-time speech transcription sessions with QVAC TranscribePsy2 (Parakeet GGUF) through a long-lived NDJSON CLI",
+  "version": "0.1.0",
+  "feature_class": "Transcriber"
 }
