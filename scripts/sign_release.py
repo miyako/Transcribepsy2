@@ -53,8 +53,41 @@ GIT = "/usr/bin/git"
 TRUSTED_TOOLS = {SECURITY, CODESIGN, HDIUTIL, XCRUN, GIT}
 
 
+# Optional entitlements for the bundled macOS CLI (hardened runtime blocks, for
+# example, microphone capture without com.apple.security.device.audio-input).
+# Only resource-access entitlements are accepted: anything that weakens the
+# hardened runtime (get-task-allow, disable-library-validation, JIT, ...) is
+# refused rather than shipped.
+CLI_ENTITLEMENTS = Path("cli/platform/macos/entitlements.plist")
+ALLOWED_CLI_ENTITLEMENTS = {
+    "com.apple.security.device.audio-input",
+    "com.apple.security.device.camera",
+}
+
+
 class SigningError(ValueError):
     pass
+
+
+def cli_entitlements(root=ROOT):
+    """The validated CLI entitlements dictionary, or None when the file is absent."""
+    path = Path(root) / CLI_ENTITLEMENTS
+    if not path.exists() and not path.is_symlink():
+        return None
+    if path.is_symlink() or not path.is_file():
+        raise SigningError("CLI entitlements must be a regular file: " + CLI_ENTITLEMENTS.as_posix())
+    try:
+        entitlements = plistlib.loads(path.read_bytes())
+    except (plistlib.InvalidFileException, ValueError, OverflowError) as error:
+        raise SigningError("CLI entitlements are not a valid property list") from error
+    if not isinstance(entitlements, dict) or not entitlements:
+        raise SigningError("CLI entitlements must be a nonempty dictionary")
+    for key, value in entitlements.items():
+        if key not in ALLOWED_CLI_ENTITLEMENTS:
+            raise SigningError("CLI entitlement is not allowed: " + str(key))
+        if value is not True:
+            raise SigningError("CLI entitlement must be true: " + key)
+    return entitlements
 
 
 class CommandError(SigningError):
@@ -332,12 +365,28 @@ def signature(commands, path, team, *, runtime=True, architectures=None):
             raise SigningError("signature display: required Developer ID, team, timestamp or runtime missing")
 
 
-def sign_file(commands, path, identity, keychain, identifier, *, runtime=True):
+def sign_file(commands, path, identity, keychain, identifier, *, runtime=True, entitlements=None):
     args = [CODESIGN, "--force", "--sign", identity, "--timestamp",
             "--keychain", keychain, "--identifier", identifier]
     if runtime:
         args += ["--options", "runtime"]
+    if entitlements is not None:
+        args += ["--entitlements", entitlements]
     commands.run("codesign sign", [*args, path])
+
+
+def signed_entitlements(commands, path, expected, architectures):
+    """Require every architecture slice to carry exactly the expected entitlements."""
+    for architecture in architectures:
+        out, _ = commands.run("entitlements display", [
+            CODESIGN, "--display", "--entitlements", "-", "--xml", "--arch", architecture, path])
+        try:
+            actual = plistlib.loads(out.encode("utf-8")) if out.strip() else {}
+        except (plistlib.InvalidFileException, ValueError, OverflowError):
+            raise SigningError("entitlements display: unreadable entitlements") from None
+        if actual != expected:
+            raise SigningError("entitlements display: signed CLI entitlements do not match "
+                               + CLI_ENTITLEMENTS.as_posix())
 
 
 def prepare_payload(root, scratch, config, unsigned):
@@ -507,6 +556,7 @@ def sign_release(root=ROOT, env=None, *, require_apple_signing=False):
                          tag=tag)
     if not (release_policy(root) or require_apple_signing):
         raise SigningError("current release is not opted in to Apple notarization")
+    entitlements = cli_entitlements(root)
     secrets = credentials(env)
     data = certificate_bytes(secrets)
     if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", source_sha):
@@ -545,13 +595,21 @@ def sign_release(root=ROOT, env=None, *, require_apple_signing=False):
                     if path.suffix in {".dylib", ".so"}:
                         raise
             relative_paths = [path.relative_to(staged).as_posix() for path in signed]
+            entitlements_file = None
+            if entitlements is not None:
+                # Sign with exactly the validated dictionary, outside the payload.
+                entitlements_file = scratch / "cli-entitlements.plist"
+                entitlements_file.write_bytes(plistlib.dumps(entitlements))
             keychain.prepare(data)
             identity = keychain.identity()
             for path, relative in zip(signed, relative_paths):
                 sign_file(commands, path, identity, keychain.path,
-                          "org.4d." + config["repository"] + "." + relative.replace("/", "."))
+                          "org.4d." + config["repository"] + "." + relative.replace("/", "."),
+                          entitlements=entitlements_file if path == mac else None)
                 signature(commands, path, secrets["NOTARYTOOL_TEAM_ID"],
                           architectures=macho_architectures(path))
+                if path == mac:
+                    signed_entitlements(commands, path, entitlements or {}, macho_architectures(path))
             assert_immutable(before, snapshot(staged), relative_paths)
             package_component.validate_resources(staged, config["cli"])
             dmg = scratch / (config["repository"] + ".dmg")
@@ -569,7 +627,10 @@ def sign_release(root=ROOT, env=None, *, require_apple_signing=False):
                 "schema": 1, "version": config["version"], "sourceSHA": source_sha.lower(),
                 "releaseTag": tag,
                 "unsignedCompileInputSHA256": digest, "unsignedZIPHashSHA256": unsigned_hash,
-                "signedFiles": [{"path": path, "verified": True} for path in relative_paths],
+                "signedFiles": [dict({"path": path, "verified": True},
+                                     **({"entitlements": sorted(entitlements or {})}
+                                        if path == relative_paths[0] else {}))
+                                for path in relative_paths],
                 "notarization": {"status": "Accepted", "submissionUUID": identifier},
                 "dmg": {"stapled": True, "validated": True, "sha256": sha256(dmg)},
                 "zip": {"sha256": sha256(final_zip), "stapled": False,

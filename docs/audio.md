@@ -35,7 +35,8 @@ quiet speech, noise, microphones and languages before freezing them.
   `NSMicrophoneUsageDescription`. `permission --request` triggers the prompt.
   A hardened-runtime signed CLI also needs the
   `com.apple.security.device.audio-input` entitlement
-  (`cli/platform/macos/entitlements.plist`); see [decisions.md](decisions.md).
+  (`cli/platform/macos/entitlements.plist`). Apple release signing applies and
+  verifies it on the CLI executable; see D13 in [decisions.md](decisions.md).
   The executable embeds an Info.plist for direct Terminal use.
 * **Windows:** no per-app consent for unpackaged desktop apps. `permission`
   reports the consent-store switches (`HKLM`/`HKCU ...\ConsentStore\microphone`

@@ -11,7 +11,7 @@ import zipfile
 from build_provenance import commit, sha256, source_digest
 from ci_config import ROOT, TARGETS, load_config
 from release_ref import create_tag as create_release_tag, verify as verify_tag
-from sign_release import release_policies, submission_uuid
+from sign_release import cli_entitlements, release_policies, submission_uuid
 from test_4d import _read_json, validate_status
 
 
@@ -154,6 +154,10 @@ def verify_signing_proof(root, config, revision, compile_input, unsigned_hash, a
                    or any(token in ("", ".", "..") for token in path.split("/"))
                    or "\\" in path or ":" in path) for path in paths)):
         raise ValueError("signing proof paths must identify the configured CLI and native Libraries")
+    expected = sorted(cli_entitlements(root) or {})
+    entry = next(entry for entry in signed if entry["path"] == cli)
+    if entry.get("entitlements", []) != expected:
+        raise ValueError("signing proof CLI entitlements do not match cli/platform/macos/entitlements.plist")
     return proof
 
 

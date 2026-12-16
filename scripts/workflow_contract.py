@@ -39,6 +39,17 @@ python scripts/release_assets.py --repository "$GH_REPO" --tag "$RELEASE_TAG" \\
   --sha "$RELEASE_SHA" "${signing[@]}" --create-tag --publish
 ''',
 }
+
+# Exact job conditions for Build jobs downstream of the optional windows_sign
+# job; checked in the per-job loop of the workflow validation.
+RELEASE_GATES = {
+    ("build", "compile"): ("!cancelled() && needs.preflight.result == 'success' && "
+                           "needs.native.result == 'success' && needs.windows_verify.result == 'success'"),
+    ("build", "publish"): ("!cancelled() && needs.preflight.result == 'success' && "
+                           "needs.compile.result == 'success'"),
+}
+
+
 def shell_tokens(text):
     tokens = shlex.split(text.replace("\\\n", ""), comments=True)
     if tokens and tokens[0] == "python3":
@@ -220,7 +231,15 @@ def validate(root=ROOT):
                 permissions = {"contents": "read", "actions": "read"}
             require(job.get("permissions") == permissions, "unexpected job write permission")
             require(name == "ci" or (job_name in {"windows_sign", "windows_verify"} and "if" in job)
-                    or "if" not in job, "release jobs cannot bypass acceptance")
+                    or (name, job_name) in RELEASE_GATES or "if" not in job,
+                    "release jobs cannot bypass acceptance")
+            if (name, job_name) in RELEASE_GATES:
+                # Explicit gates: the implicit success() is false when the
+                # unsigned policy skips windows_sign upstream, which silently
+                # skipped compilation and publication. Only exact fail-closed
+                # conditions are accepted.
+                require(job.get("if") == RELEASE_GATES[(name, job_name)],
+                        "release job must require every acceptance dependency to succeed: " + job_name)
             require("continue-on-error" not in job, "job failure bypass prohibited")
             for step in job.get("steps", []):
                 require("continue-on-error" not in step, "step failure bypass prohibited")

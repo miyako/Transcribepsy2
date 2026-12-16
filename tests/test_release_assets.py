@@ -329,6 +329,31 @@ class ReleaseAssetsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "verified CLI"):
             self.verify(signed=True)
 
+    def test_signed_publication_requires_recorded_cli_entitlements(self):
+        signing, proof = self.signed_assets()
+        # cli/ is a build input, so the repository file is stood in for here
+        # (writing it would correctly invalidate the native build evidence).
+        entitled = patch.object(release_assets, "cli_entitlements",
+                                return_value={"com.apple.security.device.audio-input": True})
+        entitled.start()
+        self.addCleanup(entitled.stop)
+
+        def write(entitlements):
+            altered = copy.deepcopy(proof)
+            if entitlements is not None:
+                altered["signedFiles"][0]["entitlements"] = entitlements
+            signing.write_text(json.dumps(altered))
+            self.report["steps"]["signing_proof"]["details"] = altered
+            self.report["assets"][-1].update(
+                sha256=release_assets.sha256(signing), bytes=signing.stat().st_size)
+            self.save()
+        for entitlements in (None, [], ["com.apple.security.device.camera"]):
+            write(entitlements)
+            with self.subTest(entitlements=entitlements), self.assertRaisesRegex(ValueError, "entitlements"):
+                self.verify(signed=True)
+        write(["com.apple.security.device.audio-input"])
+        self.assertEqual(len(self.verify(signed=True)), 4)
+
     def test_legacy_prefixed_signing_proof_cannot_approve_new_release(self):
         signing, proof = self.signed_assets()
         proof["releaseTag"] = "v0.1.0"

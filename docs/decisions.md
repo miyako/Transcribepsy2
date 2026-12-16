@@ -66,6 +66,17 @@ slow and failing callbacks; real-time with pause/resume/flush/stats/stop;
 `terminate()` from a fresh instance). That part is local evidence that the
 fixture checks itself; the runner's contract stays the acceptance gate.
 
+**D13 — CLI entitlements and release gates.** Apple signing applies
+`cli/platform/macos/entitlements.plist` to the CLI executable only (never to
+native Libraries or the DMG). `scripts/sign_release.py` accepts only
+allowlisted device-access entitlements set to `true` (`audio-input`, `camera`),
+reads the entitlements back from every architecture of the signed binary and
+fails unless they match exactly, and records them in the signing proof;
+`scripts/release_assets.py` refuses a proof whose CLI entitlements differ from
+the repository file. Build's `compile` and `publish` jobs carry explicit
+fail-closed conditions (validated by `scripts/workflow_contract.py`), because
+the implicit `success()` skipped them whenever `windows_sign` was skipped.
+
 **D12 — Template test adaptations.** `tests/test_host_runner.py` validates the
 runner with the template's original exact-case contract
 (`tests/fixtures/template-host-contract.json`); this destination uses the
@@ -100,16 +111,15 @@ CMake 4.5.1, tool4d 20.7 build 101905 (arm64, pinned SHA-256).
 
 ## Open items
 
-1. Native CI for macos-x64 and windows-x64 (MSVC static build of the engine,
-   `dumpbin /dependents` review), then assembly, packaging and the compiled
-   host test of the exact ZIP.
-2. Signing: `scripts/sign_release.py` must apply
-   `cli/platform/macos/entitlements.plist` (`audio-input`) when signing the
-   CLI, or a hardened-runtime build cannot capture the microphone. Not needed
-   while the policy is unsigned.
-3. Native streaming per exact GGUF (D3), 0.6B model, `en`/`other` routing on a
+1. Native macos-x64, macos-arm64 and windows-x64 builds and assembly passed
+   in Build run 49704993721; packaging and the compiled host test of the exact
+   ZIP have not run yet (fixed by D13), and the Windows `dumpbin /dependents`
+   review is still pending.
+2. Native streaming per exact GGUF (D3), 0.6B model, `en`/`other` routing on a
    `transcribepsy-250m-eu` variant, clean mode: unverified.
-4. VAD tuning, WER, long-session stability, multiple-session memory limits,
+3. VAD tuning, WER, long-session stability, multiple-session memory limits,
    Intel and Windows performance.
-5. Model license review for redistribution and commercial use.
-6. Windows signing service and workflow (central Authenticode enrollment).
+4. Model license review for redistribution and commercial use.
+5. Windows Authenticode: the repository is enrolled in the central signing
+   policy for `transcribepsy2-cli.exe`; `release-policy.json` must list the
+   version (`windows_authenticode_versions`) for Build to sign it.
