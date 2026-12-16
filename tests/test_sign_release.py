@@ -46,6 +46,8 @@ class FakeTools:
         self.cleanup_fail = set()
         self.head = "a" * 40
         self.identities = [(FINGERPRINT, IDENTITY)]
+        self.entitlements = {}        # what the fake signature carries
+        self.signed_with = []         # (path, entitlements bytes or None) per codesign --force
 
     def run(self, args, **kwargs):
         self.calls.append(list(args))
@@ -87,9 +89,14 @@ class FakeTools:
         elif args[0] == signing.CODESIGN:
             path = Path(args[-1])
             if action == "--force":
+                entitlements = Path(args[args.index("--entitlements") + 1]) if "--entitlements" in args else None
+                self.signed_with.append((path.name, entitlements.read_bytes() if entitlements else None))
                 path.write_bytes(path.read_bytes() + b"signature")
                 if self.immutable_change and path.suffix != ".dmg":
                     (path.parents[3] / "Resources/bin/Windows/adoption-cli.exe").write_bytes(b"changed")
+            elif action == "--display" and "--entitlements" in args:
+                assert args[args.index("--entitlements") + 1] == "-" and "--xml" in args and "--arch" in args
+                out = plistlib.dumps(self.entitlements).decode() if self.entitlements else ""
             elif action == "--display":
                 out = ""
                 err = ("Authority=Developer ID Application: Private Identity\n"
@@ -624,6 +631,68 @@ class SigningTests(unittest.TestCase):
                 self.assertIn("Project/AdoptionTest.4DProject", project.namelist())
                 self.assertFalse(any(name.lower().endswith(".4dm") for name in project.namelist()))
         self.assertEqual(json.loads((self.root / "dist/AdoptionTest-signing.json").read_text()), proof)
+
+    AUDIO = {"com.apple.security.device.audio-input": True}
+
+    def write_entitlements(self, value):
+        path = self.root / signing.CLI_ENTITLEMENTS
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(value if isinstance(value, bytes) else plistlib.dumps(value))
+        return path
+
+    def test_cli_is_signed_with_validated_entitlements_and_verified_per_architecture(self):
+        self.write_entitlements(self.AUDIO)
+        self.tools.entitlements = dict(self.AUDIO)
+        proof = self.sign()
+        by_name = dict(self.tools.signed_with)
+        self.assertEqual(plistlib.loads(by_name["adoption-cli"]), self.AUDIO)
+        self.assertIsNone(by_name["lib4d-arm64.dylib"])
+        self.assertIsNone(by_name["AdoptionTest.dmg"])
+        displays = [args for args in self.tools.calls if args[1] == "--display" and "--entitlements" in args]
+        self.assertEqual({Path(args[-1]).name for args in displays}, {"adoption-cli"})
+        self.assertEqual(len(displays), len(signing.macho_architectures(
+            self.fixture.component / "Resources/bin/macOS/adoption-cli")))
+        cli = proof["signedFiles"][0]
+        self.assertEqual(cli["path"], "Resources/bin/macOS/adoption-cli")
+        self.assertEqual(cli["entitlements"], ["com.apple.security.device.audio-input"])
+        self.assertNotIn("entitlements", proof["signedFiles"][1])
+
+    def test_signed_entitlements_must_match_exactly(self):
+        self.write_entitlements(self.AUDIO)
+        for carried in ({}, {"com.apple.security.device.camera": True},
+                        dict(self.AUDIO, **{"com.apple.security.get-task-allow": True})):
+            self.tools = FakeTools(self.secrets)
+            self.tools.entitlements = carried
+            with self.subTest(carried=carried), self.assertRaisesRegex(ValueError, "entitlements display"):
+                self.sign()
+            self.assert_clean()
+        self.tools = FakeTools(self.secrets)
+        self.tools.entitlements = dict(self.AUDIO)
+        (self.root / signing.CLI_ENTITLEMENTS).unlink()
+        with self.assertRaisesRegex(ValueError, "entitlements display"):
+            self.sign()  # no file: an entitled signature is unexpected too
+
+    def test_unsafe_or_malformed_entitlements_refused_before_tools(self):
+        for value in ({"com.apple.security.get-task-allow": True},
+                      {"com.apple.security.cs.disable-library-validation": True},
+                      {"com.apple.security.device.audio-input": False},
+                      {"com.apple.security.device.audio-input": "true"},
+                      {}, [], b"not a plist"):
+            self.tools = FakeTools(self.secrets)
+            self.write_entitlements(value)
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "entitlement"):
+                self.sign()
+            self.assertEqual(self.tools.calls, [])
+        path = self.root / signing.CLI_ENTITLEMENTS
+        path.unlink()
+        target = path.with_name("real.plist")
+        target.write_bytes(plistlib.dumps(self.AUDIO))
+        path.symlink_to(target)
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            self.sign()
+
+    def test_repository_cli_entitlements_are_valid_audio_input(self):
+        self.assertEqual(signing.cli_entitlements(ROOT), self.AUDIO)
 
     def test_detach_force_retry_and_failure_report(self):
         commands = signing.Commands(self.env, self.secrets)

@@ -221,5 +221,43 @@ class WorkflowTests(unittest.TestCase):
                 (self.root / ".github/workflows/build.yml").write_text(original)
 
 
+    def test_release_jobs_have_exact_fail_closed_gates(self):
+        # Without an explicit if:, GitHub's implicit success() is false when
+        # the unsigned policy skips windows_sign, so compile and publish were
+        # skipped and no release was created although the run was green.
+        build = self.document("build")
+        self.assertEqual(build["jobs"]["compile"]["if"], workflow_contract.RELEASE_GATES[("build", "compile")])
+        self.assertEqual(build["jobs"]["publish"]["if"], workflow_contract.RELEASE_GATES[("build", "publish")])
+        weaker = [
+            ("compile", None),
+            ("compile", "always()"),
+            ("compile", "!cancelled()"),
+            ("compile", "!cancelled() && needs.preflight.result == 'success' && needs.native.result == 'success'"),
+            ("compile", "!cancelled() && needs.preflight.result == 'success' && needs.native.result == 'success' "
+                        "&& needs.windows_verify.result != 'failure'"),
+            ("publish", None),
+            ("publish", "always()"),
+            ("publish", "!cancelled() && needs.preflight.result == 'success'"),
+            ("publish", "!cancelled() && needs.compile.result != 'failure'"),
+        ]
+        original = (self.root / ".github/workflows/build.yml").read_text()
+        for job, condition in weaker:
+            with self.subTest(job=job, condition=condition):
+                def action(document, job=job, condition=condition):
+                    if condition is None:
+                        document["jobs"][job].pop("if")
+                    else:
+                        document["jobs"][job]["if"] = condition
+                self.mutate("build", action)
+                with self.assertRaises(ValueError):
+                    workflow_contract.validate(self.root)
+                (self.root / ".github/workflows/build.yml").write_text(original)
+        for job in ("preflight", "windows_stage"):
+            with self.subTest(job=job):
+                self.mutate("build", lambda d, job=job: d["jobs"][job].update({"if": "always()"}))
+                with self.assertRaises(ValueError):
+                    workflow_contract.validate(self.root)
+                (self.root / ".github/workflows/build.yml").write_text(original)
+
 if __name__ == "__main__":
     unittest.main()
