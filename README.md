@@ -1,5 +1,12 @@
 # Transcribepsy2
 
+## Approved 4D component migration
+
+- The root `Info.plist` is authoritative at `21.0.0`; its `CFBundleShortVersionString` and `CFBundleVersion` must match `template.json` and `package.json`.
+- Release archives use `<name>.4dbase/Contents/`, including `Contents/Info.plist`, `Contents/Resources/`, `Contents/Libraries/`, and `Contents/<name>.4DZ`. Source component folders retain their original project layout.
+- **Build** is the only release dispatch. Its `mode` input defaults to `patch`; the integrated bump job reads the plist, commits and pushes synchronized source, and preflight/build/publication use the resulting SHA and prefix-free tag. `bump-version.yml` is retired. Earlier text describing a separate Bump workflow or an old package layout is superseded by this contract.
+
+
 On-device, continuous speech-to-text for 4D with
 [QVAC TranscribePsy2](https://huggingface.co/blog/qvac/transcribepsy2).
 A real **CLI-backed 4D component**: the namespaced class
@@ -93,7 +100,7 @@ line, flushed per frame, at most 256 KiB); stderr carries plain-text diagnostics
 
 | Invocation | Status / stdout / stderr |
 | --- | --- |
-| `transcribepsy2-cli --version` | 0 / `{"protocol":1,"version":"0.1.1"}` + LF / empty |
+| `transcribepsy2-cli --version` | 0 / `{"protocol":1,"version":"21.0.0"}` + LF / empty |
 | `transcribepsy2-cli devices` | 0 / one `devices` frame |
 | `transcribepsy2-cli permission [--request]` | 0 / one `permission` frame |
 | `transcribepsy2-cli check --model <gguf>` | 0 / optional `warning` frames, one `check` frame |
@@ -145,7 +152,7 @@ Alternatively declare in the host's `Project/Sources/dependencies.json`:
 {
   "version": 2100,
   "dependencies": {
-    "Transcribepsy2": {"github": "miyako/Transcribepsy2", "tag": "0.1.0"}
+    "Transcribepsy2": {"github": "miyako/Transcribepsy2", "tag": "21.0.0"}
   }
 }
 ```
