@@ -32,7 +32,7 @@
 
 namespace {
 
-constexpr std::string_view kVersion = "21.0.0";
+constexpr std::string_view kVersion = "21.0.1";
 
 using tp2::Emitter;
 using tp2::Frame;

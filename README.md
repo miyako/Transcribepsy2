@@ -100,7 +100,7 @@ line, flushed per frame, at most 256 KiB); stderr carries plain-text diagnostics
 
 | Invocation | Status / stdout / stderr |
 | --- | --- |
-| `transcribepsy2-cli --version` | 0 / `{"protocol":1,"version":"21.0.0"}` + LF / empty |
+| `transcribepsy2-cli --version` | 0 / `{"protocol":1,"version":"21.0.1"}` + LF / empty |
 | `transcribepsy2-cli devices` | 0 / one `devices` frame |
 | `transcribepsy2-cli permission [--request]` | 0 / one `permission` frame |
 | `transcribepsy2-cli check --model <gguf>` | 0 / optional `warning` frames, one `check` frame |
